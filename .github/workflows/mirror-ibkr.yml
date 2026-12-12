@@ -86,10 +86,11 @@ jobs:
           except Exception:
               ts = 0
           age_h = (time.time() - ts) / 3600 if ts else 1e9
-          if age_h <= 12:
+          limit_h = 60 if time.gmtime().tm_wday >= 5 else 12  # IBKR weekend maintenance: Sat/Sun allow 60 h
+          if age_h <= limit_h:
               print(f'::warning::IBKR FTP unreachable this tick; kept the last committed usa.txt ({age_h:.1f} h old)')
               sys.exit(0)
-          print(f'::error::IBKR FTP unreachable and the committed usa.txt is {age_h:.1f} h old (> 12 h)', file=sys.stderr)
+          print(f'::error::IBKR FTP unreachable and the committed usa.txt is {age_h:.1f} h old (> {limit_h} h)', file=sys.stderr)
           sys.exit(1)
           EOF
 
